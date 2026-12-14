@@ -14,12 +14,16 @@ Installation
 - If using Toolforge, clone the repository to `~/www/python/src`, or otherwise
   symlink it to that directory.
 
-- Create a virtual environment and install the dependencies. On Toolforge,
-  this should be in `~/www/python/venv`, otherwise it can be in a subdirectory
-  of the git project named `.venv`:
+- For local development, use `uv` to create a virtual environment in `.venv`
+  and install the dependencies:
 
-      python3 -m venv .venv
+      uv sync --locked --dev
       . .venv/bin/activate
+
+- On Toolforge, create a virtual environment in `~/www/python/venv`:
+
+      python3 -m venv ~/www/python/venv
+      . ~/www/python/venv/bin/activate
       pip install -e .
 
 - If you intend to modify CSS or JS, install the frontend dependencies:

@@ -7,6 +7,7 @@ from toolforge_i18n import (
 def language_code_to_babel(code: str) -> str:
     mediawiki_to_babel = {
         "pms": "it",  # 2026-09-01: Piedmontese, not supported
+        "skr-arab": "skr",  # 2026-12-14: Saraiki
     }
     if code in mediawiki_to_babel:
         return mediawiki_to_babel[code]

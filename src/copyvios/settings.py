@@ -3,6 +3,7 @@ __all__ = ["process_settings"]
 import typing
 
 import markupsafe
+from toolforge_i18n import message  # pyright: ignore[reportPrivateImportUsage]
 
 from .cookies import delete_cookie, get_cookies, set_cookie
 from .query import SettingsQuery
@@ -30,20 +31,22 @@ def _do_set(query: SettingsQuery) -> str | None:
         key = "CopyviosDefaultLang"
         if key not in cookies or cookies[key].value != query.lang:
             set_cookie(key, query.lang, COOKIE_EXPIRY)
-            changes.add("site")
+            changes.add("settings-updated-site")
     if query.project:
         key = "CopyviosDefaultProject"
         if key not in cookies or cookies[key].value != query.project:
             set_cookie(key, query.project, COOKIE_EXPIRY)
-            changes.add("site")
+            changes.add("settings-updated-site")
     if query.background:
         key = "CopyviosBackground"
         if key not in cookies or cookies[key].value != query.background:
             set_cookie(key, query.background, COOKIE_EXPIRY)
             delete_cookie("EarwigBackgroundCache")  # Old name
-            changes.add("background")
+            changes.add("settings-updated-background")
     if changes:
-        return f"Updated {', '.join(sorted(changes))}."
+        return message(
+            "settings-updated", list_changes=[message(key) for key in sorted(changes)]
+        )
     return None
 
 

@@ -17,7 +17,7 @@ def language_code_to_babel(code: str) -> str:
 config = TranslationsConfig(
     variables={
         "login-error": ["error_text"],
-        "settings-updated": ["changes"],
+        "settings-updated": ["list_changes"],
         "error-bad-action": ["action"],
         "error-invalid-oldid": ["oldid"],
         "error-unsupported-uri": ["url_target", "target_title"],

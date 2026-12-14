@@ -173,7 +173,7 @@ $(document).ready(function() {
     if ($(".logout-link").length >= 0) {
         $(".logout-link").click(function(e) {
             e.preventDefault();
-            if (!confirm("Are you sure you want to log out?")) {
+            if (!confirm(this.dataset.confirm)) {
                 return;
             }
 

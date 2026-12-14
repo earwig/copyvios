@@ -28,6 +28,7 @@
 	"after-login-redirect": "После входа вы будете перенаправлены на: $1",
 	"login-button": "Войти",
 	"logout-heading": "Выход",
+	"logout-confirm": "Вы уверены, что хотите выйти?",
 	"logout-message": "Выход не позволит вам выполнять проверки поисковых систем.",
 	"logout-button": "Выйти",
 	"error-heading": "Ошибка!",

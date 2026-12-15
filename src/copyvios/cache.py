@@ -1,8 +1,9 @@
 __all__ = ["cache"]
 
+import dataclasses
 import os.path
 import sqlite3
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 import sqlalchemy
@@ -28,8 +29,8 @@ class Project:
 class AppCache:
     bot: Bot
     engine: sqlalchemy.Engine
-    langs: list[Lang] = field(default_factory=list)
-    projects: list[Project] = field(default_factory=list)
+    langs: list[Lang] = dataclasses.field(default_factory=list)
+    projects: list[Project] = dataclasses.field(default_factory=list)
 
 
 @sqlalchemy.event.listens_for(sqlalchemy.Engine, "connect")

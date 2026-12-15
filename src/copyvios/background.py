@@ -12,8 +12,8 @@ from typing import Self
 from earwigbot import exceptions
 from earwigbot.wiki import Site
 
+from . import cookies
 from .cache import cache
-from .cookies import get_cookies
 
 logger = logging.getLogger(__name__)
 
@@ -148,9 +148,9 @@ def get_background(selected: str) -> tuple[str | None, str | None]:
     if selected == "plain":
         return None, None
 
-    cookies = get_cookies()
-    if "CopyviosScreenCache" in cookies:
-        cookie = cookies["CopyviosScreenCache"].value
+    current_cookies = cookies.get_cookies()
+    if "CopyviosScreenCache" in current_cookies:
+        cookie = current_cookies["CopyviosScreenCache"].value
         screen = ScreenInfo.from_cookie(cookie)
     else:
         screen = ScreenInfo()

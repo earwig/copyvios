@@ -2,8 +2,9 @@ __all__ = ["APIQuery", "CheckQuery", "SettingsQuery"]
 
 from typing import Any, Literal, Self
 
+import pydantic
 from flask import request
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import BaseModel
 from werkzeug.datastructures import MultiDict
 
 
@@ -41,21 +42,21 @@ class CheckQuery(BaseQuery):
     orig_lang: str | None = None
     name: str | None = None
 
-    @field_validator("project")
+    @pydantic.field_validator("project")
     @classmethod
     def validate_project(cls, project: Any) -> str | None:
         if not isinstance(project, str):
             return project
         return project.strip().lower()
 
-    @field_validator("oldid")
+    @pydantic.field_validator("oldid")
     @classmethod
     def validate_oldid(cls, oldid: Any) -> str | None:
         if not isinstance(oldid, str):
             return oldid
         return oldid.strip().lstrip("0")
 
-    @model_validator(mode="after")
+    @pydantic.model_validator(mode="after")
     def validate_lang(self) -> Self:
         self.orig_lang = self.name = None
         if self.lang:

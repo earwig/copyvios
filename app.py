@@ -8,36 +8,33 @@ import traceback
 import urllib.parse
 from typing import Any
 
-from earwigbot.wiki.copyvios import globalize
-from flask import make_response, redirect, render_template, request, session
+import earwigbot.wiki.copyvios
+import flask
 from werkzeug import Response
 from werkzeug.exceptions import HTTPException
 
-from copyvios.api import format_api_error, handle_api_request
-from copyvios.attribution import get_attribution_info
-from copyvios.auth import clear_login_session, oauth_login_end, oauth_login_start
-from copyvios.background import get_background
-from copyvios.cache import cache
-from copyvios.checker import (
-    T_POSSIBLE,
-    T_SUSPECT,
-    CopyvioCheckError,
-    ErrorCode,
-    do_check,
+from copyvios import api as copyvios_api
+from copyvios import (
+    attribution,
+    auth,
+    background,
+    checker,
+    cookies,
+    highlighter,
+    misc,
+    sites,
 )
-from copyvios.cookies import get_cookies, get_new_cookies
-from copyvios.highlighter import highlight_delta
-from copyvios.misc import get_notice, get_permalink
+from copyvios import settings as copyvios_settings
+from copyvios.cache import cache
+from copyvios.checker import T_POSSIBLE, T_SUSPECT, CopyvioCheckError, ErrorCode
 from copyvios.query import CheckQuery
 from copyvios.runtime import app
-from copyvios.settings import process_settings
-from copyvios.sites import update_sites
 
 AnyResponse = Response | str | bytes
 
 app.logger.info(f"Flask server started {time.asctime()}")
 
-globalize(num_workers=8)
+earwigbot.wiki.copyvios.globalize(num_workers=8)
 
 
 @app.errorhandler(Exception)
@@ -47,8 +44,10 @@ def handle_errors(exc: Exception) -> AnyResponse | HTTPException:
     if app.debug:
         raise  # Use built-in debugger
     app.logger.exception("Caught exception:")
-    error_page = render_template("error.html.jinja", traceback=traceback.format_exc())
-    return make_response(error_page, 500)
+    error_page = flask.render_template(
+        "error.html.jinja", traceback=traceback.format_exc()
+    )
+    return flask.make_response(error_page, 500)
 
 
 @app.context_processor
@@ -59,18 +58,18 @@ def setup_context() -> dict[str, Any]:
         "ErrorCode": ErrorCode,
         "cache": cache,
         "dump_json": json.dumps,
-        "get_attribution_info": get_attribution_info,
-        "get_background": get_background,
-        "get_cookies": get_cookies,
-        "get_notice": get_notice,
-        "get_permalink": get_permalink,
-        "highlight_delta": highlight_delta,
+        "get_attribution_info": attribution.get_attribution_info,
+        "get_background": background.get_background,
+        "get_cookies": cookies.get_cookies,
+        "get_notice": misc.get_notice,
+        "get_permalink": misc.get_permalink,
+        "highlight_delta": highlighter.highlight_delta,
     }
 
 
 @app.after_request
 def add_new_cookies(response: Response) -> Response:
-    for cookie in get_new_cookies():
+    for cookie in cookies.get_new_cookies():
         response.headers.add("Set-Cookie", cookie)
     return response
 
@@ -78,8 +77,8 @@ def add_new_cookies(response: Response) -> Response:
 @app.after_request
 def write_access_log(response: Response) -> Response:
     app.logger.debug(
-        f"{time.asctime()} {request.method} {request.path} "
-        f"{request.values.to_dict()} -> {response.status_code}"
+        f"{time.asctime()} {flask.request.method} {flask.request.path} "
+        f"{flask.request.values.to_dict()} -> {response.status_code}"
     )
     return response
 
@@ -108,22 +107,22 @@ app.url_build_error_handlers.append(external_url_handler)
 
 @app.route("/")
 def index() -> AnyResponse:
-    update_sites()
+    sites.update_sites()
     query = CheckQuery.from_get_args()
     try:
-        result = do_check(query)
+        result = checker.do_check(query)
         error = None
     except CopyvioCheckError as exc:
         if exc.code == ErrorCode.NOT_LOGGED_IN:
             target = "/login?next=" + urllib.parse.quote_plus(
-                "/?" + request.query_string.decode(errors="ignore")
+                "/?" + flask.request.query_string.decode(errors="ignore")
             )
-            return redirect(target, 302)
+            return flask.redirect(target, 302)
         app.logger.exception(f"Copyvio check failed on {query}")
         result = None
         error = exc
 
-    return render_template(
+    return flask.render_template(
         "index.html.jinja",
         query=query,
         result=result,
@@ -135,51 +134,57 @@ def index() -> AnyResponse:
 @app.route("/login", methods=["GET", "POST"])
 def login() -> AnyResponse:
     try:
-        redirect_url = oauth_login_start() if request.method == "POST" else None
+        redirect_url = (
+            auth.oauth_login_start() if flask.request.method == "POST" else None
+        )
         if redirect_url:
-            return redirect(redirect_url, 302)
+            return flask.redirect(redirect_url, 302)
     except Exception as e:
         app.logger.exception("OAuth login start failed")
         error_str = str(e)
     else:
-        if session.get("username") is not None:
-            return redirect("/", 302)
-        error_str = request.args.get("error")
+        if flask.session.get("username") is not None:
+            return flask.redirect("/", 302)
+        error_str = flask.request.args.get("error")
 
     is_search = False
-    if request.args.get("next", "").startswith("/?"):
-        next_query = dict(urllib.parse.parse_qsl(request.args["next"]))
+    if flask.request.args.get("next", "").startswith("/?"):
+        next_query = dict(urllib.parse.parse_qsl(flask.request.args["next"]))
         if next_query.get("action") == "search":
             is_search = True
 
-    return render_template("login.html.jinja", error=error_str, is_search=is_search)
+    return flask.render_template(
+        "login.html.jinja", error=error_str, is_search=is_search
+    )
 
 
 @app.route("/logout", methods=["GET", "POST"])
 def logout() -> AnyResponse:
-    if request.method == "POST":
-        clear_login_session()
-        return redirect("/", 302)
+    if flask.request.method == "POST":
+        auth.clear_login_session()
+        return flask.redirect("/", 302)
     else:
-        return render_template("logout.html.jinja")
+        return flask.render_template("logout.html.jinja")
 
 
 @app.route("/oauth-callback")
 def oauth_callback() -> AnyResponse:
     try:
-        next_url = oauth_login_end()
+        next_url = auth.oauth_login_end()
     except Exception as e:
         app.logger.exception("OAuth login end failed")
-        return redirect("/login?error=" + urllib.parse.quote_plus(str(e)), 302)
+        return flask.redirect("/login?error=" + urllib.parse.quote_plus(str(e)), 302)
     else:
-        return redirect(next_url, 302)
+        return flask.redirect(next_url, 302)
 
 
 @app.route("/settings", methods=["GET", "POST"])
 def settings() -> AnyResponse:
-    status = process_settings() if request.method == "POST" else None
-    update_sites()
-    return render_template(
+    status = (
+        copyvios_settings.process_settings() if flask.request.method == "POST" else None
+    )
+    sites.update_sites()
+    return flask.render_template(
         "settings.html.jinja",
         status=status,
         default_site=cache.bot.wiki.get_site(),
@@ -189,29 +194,29 @@ def settings() -> AnyResponse:
 
 @app.route("/api")
 def api() -> AnyResponse:
-    return render_template("api_help.html.jinja")
+    return flask.render_template("api_help.html.jinja")
 
 
 @app.route("/api.json")
 def api_json() -> AnyResponse:
-    if not request.args:
-        return render_template("api_help.html.jinja")
+    if not flask.request.args:
+        return flask.render_template("api_help.html.jinja")
 
-    format = request.args.get("format", "json")
+    format = flask.request.args.get("format", "json")
     if format in ["json", "jsonfm"]:
-        update_sites()
+        sites.update_sites()
         try:
-            result = handle_api_request()
+            result = copyvios_api.handle_api_request()
         except Exception as exc:
             app.logger.exception("API request failed")
-            result = format_api_error("unhandled_exception", exc)
+            result = copyvios_api.format_api_error("unhandled_exception", exc)
     else:
         errmsg = f"Unknown format: {format!r}"
-        result = format_api_error("unknown_format", errmsg)
+        result = copyvios_api.format_api_error("unknown_format", errmsg)
 
     if format == "jsonfm":
-        return render_template("api_result.html.jinja", result=result)
-    resp = make_response(json.dumps(result))
+        return flask.render_template("api_result.html.jinja", result=result)
+    resp = flask.make_response(json.dumps(result))
     resp.mimetype = "application/json"
     resp.headers["Access-Control-Allow-Origin"] = "*"
     return resp

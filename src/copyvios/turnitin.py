@@ -9,7 +9,7 @@ from datetime import datetime
 
 import requests
 
-from .misc import parse_wiki_timestamp
+from . import misc
 
 TURNITIN_API_ENDPOINT = "https://eranbot.toolforge.org/plagiabot/api.py"
 
@@ -94,7 +94,7 @@ class TurnitinReport:
         """
         self.reportid, results = self._parse_report(report)
         self.diffid = diffid
-        self.time_posted = parse_wiki_timestamp(timestamp)
+        self.time_posted = misc.parse_wiki_timestamp(timestamp)
 
         self.sources = []
         for item in results:

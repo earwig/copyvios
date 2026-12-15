@@ -6,11 +6,10 @@ from earwigbot.wiki import Page
 from earwigbot.wiki.copyvios.result import CopyvioCheckResult, CopyvioSource
 from flask import g
 
+from . import checker, highlighter, sites
 from .cache import cache
-from .checker import T_POSSIBLE, T_SUSPECT, CopyvioCheckError, ErrorCode, do_check
-from .highlighter import highlight_delta
+from .checker import T_POSSIBLE, T_SUSPECT, CopyvioCheckError, ErrorCode
 from .query import APIQuery
-from .sites import get_site, update_sites
 
 _CHECK_ERRORS = {
     ErrorCode.BAD_OLDID: "The revision ID is invalid",
@@ -66,8 +65,8 @@ def _serialize_detail(result: CopyvioCheckResult) -> dict[str, Any] | None:
     if not result.best:
         return None
     source_chain, delta = result.best.chains
-    article = highlight_delta(result.article_chain, delta)
-    source = highlight_delta(source_chain, delta)
+    article = highlighter.highlight_delta(result.article_chain, delta)
+    source = highlighter.highlight_delta(source_chain, delta)
     return {"article": article, "source": source}
 
 
@@ -88,7 +87,7 @@ def _hook_default(query: APIQuery) -> dict[str, Any]:
 
 def _hook_check(query: APIQuery) -> dict[str, Any]:
     try:
-        result = do_check(query)
+        result = checker.do_check(query)
     except CopyvioCheckError as exc:
         info = _CHECK_ERRORS.get(exc.code, "An unknown error occurred")
         return format_api_error(exc.code.name.lower(), info)
@@ -99,7 +98,7 @@ def _hook_check(query: APIQuery) -> dict[str, Any]:
             "are required for checks"
         )
         return format_api_error("missing_params", info)
-    if not get_site():
+    if not sites.get_site():
         info = (
             f"The given site (project={query.project}, lang={query.lang}) either "
             "doesn't exist, is closed, or is private"
@@ -139,7 +138,7 @@ def _hook_check(query: APIQuery) -> dict[str, Any]:
 
 
 def _hook_sites(query: APIQuery) -> dict[str, Any]:
-    update_sites()
+    sites.update_sites()
     return {
         "status": "ok",
         "langs": [[lang.code, lang.name] for lang in cache.langs],

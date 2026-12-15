@@ -8,7 +8,6 @@ import urllib.parse
 from datetime import UTC, datetime, timedelta
 from enum import Enum
 
-import toolforge_i18n
 from earwigbot import exceptions
 from earwigbot.wiki import Page, Site
 from earwigbot.wiki.copyvios import CopyvioChecker, workers
@@ -17,11 +16,11 @@ from earwigbot.wiki.copyvios.result import CopyvioCheckResult, CopyvioSource
 from earwigbot.wiki.copyvios.workers import CopyvioWorkspace
 from flask import current_app, g, session
 from sqlalchemy import PoolProxiedConnection
+from toolforge_i18n import message  # pyright: ignore[reportPrivateImportUsage]
 
+from . import misc, sites
 from .cache import cache
-from .misc import get_sql_error, sql_dialect
 from .query import APIQuery, CheckQuery
-from .sites import get_site
 
 T_POSSIBLE = 0.4
 T_SUSPECT = 0.75
@@ -67,7 +66,7 @@ def do_check(query: CheckQuery) -> CopyvioCheckResult | None:
         ):
             raise CopyvioCheckError(ErrorCode.NOT_LOGGED_IN)
 
-        site = get_site(query)
+        site = sites.get_site(query)
         if site:
             return _get_results(query, site, follow=not query.noredirect)
     return None
@@ -177,7 +176,7 @@ def _get_page_by_revid(site: Site, revid: str) -> Page | None:
 def _perform_check(
     query: CheckQuery, page: Page, conn: PoolProxiedConnection
 ) -> CopyvioCheckResult:
-    sql_error = get_sql_error()
+    sql_error = misc.get_sql_error()
     mode = f"{query.use_engine}:{query.use_links}:"
     result: CopyvioCheckResult | None = None
 
@@ -224,7 +223,7 @@ def _get_cache_id(page: Page, mode: str) -> str:
 
 def _sql_param() -> str:
     # This is terrible!
-    return sql_dialect(mysql="%s", sqlite="?")
+    return misc.sql_dialect(mysql="%s", sqlite="?")
 
 
 def _get_cached_results(
@@ -310,10 +309,10 @@ def _format_date(cache_time: datetime) -> str:
     diff = datetime.now(UTC) - cache_time
     total_seconds = diff.days * 86400 + diff.seconds
     if total_seconds >= 3600:
-        return toolforge_i18n.message("ago-hours", num=int(total_seconds / 3600))  # pyright: ignore[reportPrivateImportUsage]
+        return message("ago-hours", num=int(total_seconds / 3600))
     if total_seconds >= 60:
-        return toolforge_i18n.message("ago-minutes", num=int(total_seconds / 60))  # pyright: ignore[reportPrivateImportUsage]
-    return str(toolforge_i18n.message("ago-seconds", num=total_seconds))  # pyright: ignore[reportPrivateImportUsage]
+        return message("ago-minutes", num=int(total_seconds / 60))
+    return str(message("ago-seconds", num=total_seconds))
 
 
 def _cache_result(
@@ -323,7 +322,7 @@ def _cache_result(
     conn: PoolProxiedConnection,
     mode: str,
 ) -> None:
-    expiry = sql_dialect(
+    expiry = misc.sql_dialect(
         mysql="DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 3 DAY)",
         sqlite="STRFTIME('%s', 'now', '-3 days')",
     )

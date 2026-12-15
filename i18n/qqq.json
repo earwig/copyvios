@@ -39,7 +39,7 @@
 	"settings-background-potd": "Description for the 'POTD' (Picture of the Day) background option",
 	"settings-background-plain": "Description for the 'plain' background option",
 	"settings-save": "Label for the save settings button",
-	"settings-updated": "Confirmation message shown after settings are saved. $1 is a comma-separated list of changed settings.",
+	"settings-updated": "Confirmation after saving settings. $1 is a list of changed settings (background, site, or both).",
 	"settings-updated-background": "Refers to the background image, as in “Updated background.”",
 	"settings-updated-site": "Refers to the default wiki, as in “Updated site.”",
 	"form-site": "Label for the site selection dropdown in the search form",

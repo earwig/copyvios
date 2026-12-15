@@ -68,10 +68,6 @@ function set_cookie(name, value, days) {
     }
 }
 
-function delete_cookie(name) {
-    set_cookie(name, "", -1);
-}
-
 function toggle_notice() {
     var details = $("#notice-collapse-box"),
         trigger = $("#notice-collapse-trigger");

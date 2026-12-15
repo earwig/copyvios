@@ -1,17 +1,17 @@
 <div id="generation-time">
     {% if result.metadata.cached %}
-        {% set time_abbr = '<abbr title="' ~ (result.metadata.cache_time | e) ~ '">' ~ (result.metadata.cache_age | striptags) ~ '</abbr>' %}
+        {% set time_abbr %}<abbr title="{{ result.metadata.cache_time }}">{{ result.metadata.cache_age | striptags }}</abbr>{% endset %}
         {% if query.action == "search" %}
-            {{ message('cached-line-search', tooltip_text=(message('cached-tooltip') | striptags | e), time_abbr=time_abbr | safe, gen_time=result.time | round(3), num_queries=result.queries) }}
+            {{ message('cached-line-search', tooltip_text=message('cached-tooltip') | striptags, time_abbr=time_abbr, gen_time=result.time | round(3), num_queries=result.queries) }}
         {% else %}
-            {{ message('cached-line', tooltip_text=(message('cached-tooltip') | striptags | e), time_abbr=time_abbr | safe, gen_time=result.time | round(3)) }}
+            {{ message('cached-line', tooltip_text=message('cached-tooltip') | striptags, time_abbr=time_abbr, gen_time=result.time | round(3)) }}
         {% endif %}
     {% elif query.action == "search" %}
         {{ message('check-results-time-search', time=result.time | round(3), num_queries=result.queries) }}
     {% else %}
         {{ message('check-results-time', time=result.time | round(3)) }}
     {% endif %}
-    <a href="{{ get_permalink(query) | e }}">{{ message('permalink') }}</a>
+    <a href="{{ get_permalink(query) }}">{{ message('permalink') }}</a>
 </div>
 
 <div id="cv-result" class="{{ 'red' if result.confidence >= T_SUSPECT else 'yellow' if result.confidence >= T_POSSIBLE else 'green' }}-box">
@@ -23,15 +23,15 @@
         </colgroup>
         <tr>
             <td>
-                <a href="{{ g.page.url | e }}">{{ g.page.title | e }}</a>
+                <a href="{{ g.page.url }}">{{ g.page.title }}</a>
                 {% if query.oldid %}
-                    @<a href="https://{{ g.site.domain | e }}/w/index.php?oldid={{ query.oldid | e }}">{{ query.oldid | e }}</a>
+                    @<a href="https://{{ g.site.domain }}/w/index.php?oldid={{ query.oldid }}">{{ query.oldid }}</a>
                 {% endif %}
-                {% if query.redirected_from %}
+                {% if result.metadata.redirected_from %}
                     <br />
                     {% set redirected_from_url = "https://" ~ g.site.domain ~ "/w/index.php?title=" ~ (result.metadata.redirected_from.title | urlencode) ~ "&redirect=no" %}
                     {% set check_original_url = (request.url | httpsfix) ~ "&noredirect=1" %}
-                    <span id="redirected-from">{{ message('redirected-from', url_redirected_from=redirected_from_url | e, redirected_from_title=result.metadata.redirected_from.title | e,  url_check_original=check_original_url | e) }}</span>
+                    <span id="redirected-from">{{ message('redirected-from', url_redirected_from=redirected_from_url, redirected_from_title=result.metadata.redirected_from.title, url_check_original=check_original_url) }}</span>
                 {% endif %}
             </td>
             <td>
@@ -51,7 +51,7 @@
             </td>
             <td>
                 {% if result.url %}
-                    <a href="{{ result.url | e }}">{{ result.url | urlstrip | e }}</a>
+                    <a href="{{ result.url }}">{{ result.url | urlstrip }}</a>
                 {% else %}
                     <span id="result-head-no-sources">{{ message('no-matches-found') }}</span>
                 {% endif %}
@@ -63,7 +63,7 @@
 {% set attrib = get_attribution_info(g.site, g.page) %}
 {% if attrib %}
     <div id="attribution-warning" class="yellow-box">
-        {{ message('attribution-warning', url_template=attrib[1] | e, template_title=attrib[0] | e) }}
+        {{ message('attribution-warning', url_template=attrib[1], template_title=attrib[0]) }}
     </div>
 {% endif %}
 
@@ -72,13 +72,13 @@
         <div id="turnitin-title">{{ message('turnitin-results') }}</div>
         {% if result.metadata.turnitin_result.reports %}
             <table id="turnitin-table"><tbody>
-            {% for report in turnitin_result.reports %}
-                {% set report_url = "https://eranbot.toolforge.org/ithenticate.py?rid=" ~ report.reportid %}
-                {% set diff_url = "https://" ~ query.lang ~ ".wikipedia.org/w/index.php?title=" ~ query.title ~ "&diff=" ~ report.diffid %}
-                <tr><td class="turnitin-table-cell">{{ message('turnitin-report', url_report=report_url | e, report_id=report.reportid | e, url_diff=diff_url | e, report_time=report.time_posted.strftime("%H:%M, %d %B %Y (UTC)")) }}:
+            {% for report in result.metadata.turnitin_result.reports %}
+                {% set report_url = "https://eranbot.toolforge.org/ithenticate.py?rid=" ~ (report.reportid | urlencode) %}
+                {% set diff_url = "https://" ~ g.site.domain ~ "/w/index.php?title=" ~ (g.page.title | urlencode) ~ "&diff=" ~ (report.diffid | urlencode) %}
+                <tr><td class="turnitin-table-cell">{{ message('turnitin-report', url_report=report_url, report_id=report.reportid, url_diff=diff_url, report_time=report.time_posted.strftime("%H:%M, %d %B %Y (UTC)")) }}
                 <ul>
                 {% for source in report.sources %}
-                    <li>{{ message('turnitin-source', percent=source['percent'], word_count=source['words'], url_source=source['url'] | e, source_title=source['url'] | e) }}</li>
+                    <li>{{ message('turnitin-source', percent=source['percent'], word_count=source['words'], url_source=source['url'], source_title=source['url']) }}</li>
                 {% endfor %}
                 </ul></td></tr>
             {% endfor %}
@@ -106,8 +106,8 @@
                     <th>{{ message('table-compare') }}</th>
                 </tr>
                 {% for source in result.sources %}
-                    <tr {{ 'class="source-default-hidden"' if loop.index0 >= 10 else 'id="source-row-selected"' if loop.index0 == 0 else "" }}>
-                        <td><a {{ 'id="source-selected"' if loop.index0 == 0 else "" }} class="source-url" href="{{ source.url | e }}">{{ source.url | e }}</a></td>
+                    <tr{% if loop.index0 >= 10 %} class="source-default-hidden"{% elif loop.first %} id="source-row-selected"{% endif %}>
+                        <td><a{% if loop.first %} id="source-selected"{% endif %} class="source-url" href="{{ source.url }}">{{ source.url }}</a></td>
                         <td>
                             {% if source.excluded %}
                                 <span class="source-excluded">{{ message('source-excluded') }}</span>
@@ -119,7 +119,7 @@
                             {% endif %}
                         </td>
                         <td>
-                            <a href="{{ request.script_root | e }}/?lang={{ query.lang | e }}&amp;project={{ query.project | e }}&amp;oldid={{ query.oldid or g.page.lastrevid | e }}&amp;action=compare&amp;url={{ source.url | e }}">{{ message('compare-action') }}</a>
+                            <a href="{{ url_for('index', lang=query.orig_lang, project=query.project, oldid=query.oldid or g.page.lastrevid, action='compare', url=source.url) }}">{{ message('compare-action') }}</a>
                         </td>
                     </tr>
                 {% endfor %}
@@ -138,7 +138,7 @@
         {% if skips or result.possible_miss %}
             <div class="cv-source-footer">
                 {% set retry_url = (request.url | httpsfix) ~ "&noskip=1" %}
-                {{ message('search-ended-early', url_retry=retry_url | e) }}
+                {{ message('search-ended-early', url_retry=retry_url) }}
             </div>
         {% endif %}
     </div>

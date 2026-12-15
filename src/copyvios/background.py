@@ -159,5 +159,6 @@ def get_background(selected: str) -> tuple[str | None, str | None]:
     if bg_info is not None:
         bg_urls = _get_background_urls(bg_info, screen.width)
         if bg_urls is not None:
-            return bg_urls.url, bg_urls.descurl
+            url = bg_urls.url.replace("\\", "%5C").replace("'", "%27")
+            return url, bg_urls.descurl
     return None, None

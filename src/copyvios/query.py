@@ -75,13 +75,6 @@ class APIQuery(CheckQuery):
 
 
 class SettingsQuery(BaseQuery):
-    action: Literal["set", "delete"] | None = None
-
-    # With action=set:
     lang: str | None = None
     project: str | None = None
     background: Literal["list", "potd", "plain"] | None = None
-
-    # With action=delete:
-    cookie: str | None = None
-    all: bool | None = None

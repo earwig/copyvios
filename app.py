@@ -13,7 +13,6 @@ from flask import make_response, redirect, render_template, request, session
 from werkzeug import Response
 from werkzeug.exceptions import HTTPException
 
-from copyvios import app
 from copyvios.api import format_api_error, handle_api_request
 from copyvios.attribution import get_attribution_info
 from copyvios.auth import clear_login_session, oauth_login_end, oauth_login_start
@@ -30,6 +29,7 @@ from copyvios.cookies import get_cookies, get_new_cookies
 from copyvios.highlighter import highlight_delta
 from copyvios.misc import get_notice, get_permalink
 from copyvios.query import CheckQuery
+from copyvios.runtime import app
 from copyvios.settings import process_settings
 from copyvios.sites import update_sites
 

@@ -9,7 +9,7 @@ import sqlalchemy
 import sqlalchemy.event
 from earwigbot.bot import Bot
 
-from . import bot
+from .runtime import bot
 
 
 @dataclass(frozen=True, order=True)

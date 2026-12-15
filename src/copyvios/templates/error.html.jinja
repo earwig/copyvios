@@ -6,6 +6,6 @@
     <h2>{{ message('error-heading') }}</h2>
     <p>{{ message('error-description', url_issues='https://github.com/earwig/copyvios/issues', url_new_issue='https://github.com/earwig/copyvios/issues/new', url_email='mailto:wikipedia.earwig@gmail.com') }}</p>
     <div id="info-box" class="red-box">
-        <pre>{{ traceback | trim | e }}</pre>
+        <pre>{{ traceback | trim }}</pre>
     </div>
 {% endblock %}

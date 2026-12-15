@@ -5,7 +5,7 @@
 {% block content %}
     {% if status %}
         <div id="info-box" class="green-box">
-            <p>{{ status | safe }}</p>
+            <p>{{ status }}</p>
         </div>
     {% endif %}
     <h2>{{ message('settings-heading') }}</h2>
@@ -22,9 +22,9 @@
                                     {% set selected_lang = cookies["CopyviosDefaultLang"].value if "CopyviosDefaultLang" in cookies else default_site.lang %}
                                     {% for lang in cache.langs %}
                                         {% if lang.code == selected_lang %}
-                                            <option value="{{ lang.code | e }}" selected="selected">{{ lang.name | e }}</option>
+                                            <option value="{{ lang.code }}" selected="selected">{{ lang.name }}</option>
                                         {% else %}
-                                            <option value="{{ lang.code | e }}">{{ lang.name | e }}</option>
+                                            <option value="{{ lang.code }}">{{ lang.name }}</option>
                                         {% endif %}
                                     {% endfor %}
                                 </select>
@@ -34,9 +34,9 @@
                                     {% set selected_project = cookies["CopyviosDefaultProject"].value if "CopyviosDefaultProject" in cookies else default_site.project %}
                                     {% for project in cache.projects %}
                                         {% if project.code == selected_project %}
-                                            <option value="{{ project.code | e }}" selected="selected">{{ project.name | e }}</option>
+                                            <option value="{{ project.code }}" selected="selected">{{ project.name }}</option>
                                         {% else %}
-                                            <option value="{{ project.code | e }}">{{ project.name | e }}</option>
+                                            <option value="{{ project.code }}">{{ project.name }}</option>
                                         {% endif %}
                                     {% endfor %}
                                 </select>
@@ -62,11 +62,11 @@
                                 <div class="oo-ui-fieldLayout-body">
                                     <span class="oo-ui-fieldLayout-field">
                                         <span class="oo-ui-widget oo-ui-widget-enabled oo-ui-inputWidget oo-ui-radioInputWidget">
-                                            <input id="background-{{ value | e }}" class="oo-ui-inputWidget-input" type="radio" name="background" value="{{ value | e }}" {{ 'checked="checked"' if value == selected else '' | safe }}><span></span>
+                                            <input id="background-{{ value }}" class="oo-ui-inputWidget-input" type="radio" name="background" value="{{ value }}"{% if value == selected %} checked{% endif %}><span></span>
                                         </span>
                                     </span>
                                     <span class="oo-ui-fieldLayout-header">
-                                        <label for="background-{{ value | e }}" class="oo-ui-labelElement-label">{{ desc }}</label>
+                                        <label for="background-{{ value }}" class="oo-ui-labelElement-label">{{ desc }}</label>
                                     </span>
                                 </div>
                             </div>
@@ -76,7 +76,6 @@
             </div>
         </div>
 
-        <input type="hidden" name="action" value="set"/>
         <div class="oo-ui-layout oo-ui-fieldLayout oo-ui-fieldLayout-align-left">
             <div class="oo-ui-fieldLayout-body">
                 <span class="oo-ui-fieldLayout-field">

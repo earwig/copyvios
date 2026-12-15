@@ -13,7 +13,9 @@ from earwigbot.wiki.copyvios.markov import (
 )
 
 
-def highlight_delta(chain: MarkovChain, delta: MarkovChainIntersection | None) -> str:
+def highlight_delta(
+    chain: MarkovChain, delta: MarkovChainIntersection | None
+) -> markupsafe.Markup:
     degree = chain.degree - 1
     highlights = [False] * degree
     block: deque[str | Sentinel] = deque([Sentinel.START] * degree)
@@ -47,7 +49,7 @@ def highlight_delta(chain: MarkovChain, delta: MarkovChainIntersection | None) -
         result.append(" ".join(words))
         i += 1
 
-    return "<br /><br />".join(result)
+    return markupsafe.Markup("<br /><br />".join(result))
 
 
 def _get_next(paragraphs: deque[str]) -> list[str]:

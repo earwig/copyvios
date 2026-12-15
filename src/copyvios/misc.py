@@ -12,12 +12,13 @@ import os
 import sqlite3
 import urllib.parse
 
+import markupsafe
 import pymysql
 from flask import g, request
 
-from . import app
 from .cache import cache
 from .query import CheckQuery
+from .runtime import app
 
 
 def get_sql_error() -> type[Exception]:
@@ -40,12 +41,12 @@ def sql_dialect[T](mysql: T, sqlite: T) -> T:
             raise ValueError(f"Unknown engine: {dialect}")
 
 
-def get_notice() -> str | None:
+def get_notice() -> markupsafe.Markup | None:
     try:
         with open(os.path.expanduser("~/copyvios_notice.html")) as fp:
             lines = fp.read().strip().splitlines()
             if lines and lines[0] == "<!-- active -->":
-                return "\n".join(lines[1:])
+                return markupsafe.Markup("\n".join(lines[1:]))
             return None
     except OSError:
         return None

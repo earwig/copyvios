@@ -12,6 +12,7 @@
 	"maintained-by": "Footer text with a link to the tool maintainer's user page. $1 is the URL of the maintainer's user page.",
 	"api": "Link to the API documentation page",
 	"source-code": "Link to the source code repository",
+	"translate": "Link inviting users to translate the tool on Translatewiki.net",
 	"background-image": "Link to the background image description page",
 	"page-title-search": "Suffix for the browser tab title when viewing a search result",
 	"page-title-compare": "Suffix for the browser tab title when viewing a compare result",

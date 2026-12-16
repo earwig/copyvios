@@ -18,43 +18,22 @@
             </select>
         </div>
 
-        <h3>{{ message('settings-default-site') }}</h2>
+        <h3>{{ message('settings-default-site') }}</h3>
         <div class="oo-ui-layout oo-ui-labelElement oo-ui-fieldLayout oo-ui-fieldLayout-align-top">
             <div class="oo-ui-fieldLayout-body">
                 <div class="oo-ui-fieldLayout-field">
                     <div class="oo-ui-widget oo-ui-widget-enabled">
                         <div class="oo-ui-layout oo-ui-horizontalLayout">
-                            <div class="oo-ui-widget oo-ui-widget-enabled oo-ui-inputWidget oo-ui-dropdownInputWidget oo-ui-dropdownInputWidget-php">
-                                <select name="lang" required="" class="oo-ui-inputWidget-input oo-ui-indicator-down">
-                                    {% set selected_lang = cookies["CopyviosDefaultLang"].value if "CopyviosDefaultLang" in cookies else default_site.lang %}
-                                    {% for lang in cache.langs %}
-                                        {% if lang.code == selected_lang %}
-                                            <option value="{{ lang.code }}" selected="selected">{{ lang.name }}</option>
-                                        {% else %}
-                                            <option value="{{ lang.code }}">{{ lang.name }}</option>
-                                        {% endif %}
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div class="oo-ui-widget oo-ui-widget-enabled oo-ui-inputWidget oo-ui-dropdownInputWidget oo-ui-dropdownInputWidget-php">
-                                <select name="project" required="" class="oo-ui-inputWidget-input oo-ui-indicator-down">
-                                    {% set selected_project = cookies["CopyviosDefaultProject"].value if "CopyviosDefaultProject" in cookies else default_site.project %}
-                                    {% for project in cache.projects %}
-                                        {% if project.code == selected_project %}
-                                            <option value="{{ project.code }}" selected="selected">{{ project.name }}</option>
-                                        {% else %}
-                                            <option value="{{ project.code }}">{{ project.name }}</option>
-                                        {% endif %}
-                                    {% endfor %}
-                                </select>
-                            </div>
+                            {% set selected_lang = cookies["CopyviosDefaultLang"].value if "CopyviosDefaultLang" in cookies else default_site.lang %}
+                            {% set selected_project = cookies["CopyviosDefaultProject"].value if "CopyviosDefaultProject" in cookies else default_site.project %}
+                            {% include "support/site_selectors.html.jinja" %}
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <h3>{{ message('settings-background') }}</h2>
+        <h3>{{ message('settings-background') }}</h3>
         <div class="oo-ui-layout oo-ui-labelElement oo-ui-fieldLayout oo-ui-fieldLayout-align-top">
             <div class="oo-ui-fieldLayout-body">
                 <div class="oo-ui-fieldLayout-field">

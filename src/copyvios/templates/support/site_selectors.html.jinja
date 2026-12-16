@@ -1,0 +1,14 @@
+<div class="oo-ui-widget oo-ui-widget-enabled oo-ui-inputWidget oo-ui-dropdownInputWidget oo-ui-dropdownInputWidget-php">
+    <select id="site-language" name="lang" required class="oo-ui-inputWidget-input oo-ui-indicator-down" aria-label="{{ message('form-language') | striptags }}" title="{{ message('form-language') | striptags }}">
+        {% for lang in cache.langs %}
+            <option value="{{ lang.code }}" dir="auto"{% if '::' not in lang.code %} lang="{{ lang.code | lang_mw_to_bcp47 }}"{% endif %}{% if lang.code == selected_lang %} selected{% endif %}>{{ lang.name }}</option>
+        {% endfor %}
+    </select>
+</div>
+<div class="oo-ui-widget oo-ui-widget-enabled oo-ui-inputWidget oo-ui-dropdownInputWidget oo-ui-dropdownInputWidget-php">
+    <select name="project" required class="oo-ui-inputWidget-input oo-ui-indicator-down" aria-label="{{ message('form-project') | striptags }}" title="{{ message('form-project') | striptags }}">
+        {% for project in cache.projects %}
+            <option value="{{ project.code }}" dir="auto"{% if project.code == selected_project %} selected{% endif %}>{{ project.name }}</option>
+        {% endfor %}
+    </select>
+</div>

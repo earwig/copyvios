@@ -1,35 +1,14 @@
 <form id="cv-form" action="{{ request.script_root }}/" method="get">
     <div class="oo-ui-layout oo-ui-horizontalLayout">
-        <label class="site oo-ui-widget oo-ui-widget-enabled oo-ui-labelElement-label oo-ui-labelElement oo-ui-labelWidget">{{ message('form-site') }}</label>
-        <div class="oo-ui-widget oo-ui-widget-enabled oo-ui-inputWidget oo-ui-dropdownInputWidget oo-ui-dropdownInputWidget-php">
-            <select name="lang" required="" class="oo-ui-inputWidget-input oo-ui-indicator-down" title="{{ message('form-language') | striptags }}">
-                {% set selected_lang = query.orig_lang if query.orig_lang else cookies["CopyviosDefaultLang"].value if "CopyviosDefaultLang" in cookies else cache.bot.wiki.get_site().lang %}
-                {% for lang in cache.langs %}
-                    {% if lang.code == selected_lang %}
-                        <option value="{{ lang.code }}" selected="selected">{{ lang.name }}</option>
-                    {% else %}
-                        <option value="{{ lang.code }}">{{ lang.name }}</option>
-                    {% endif %}
-                {% endfor %}
-            </select>
-        </div>
-        <div class="oo-ui-widget oo-ui-widget-enabled oo-ui-inputWidget oo-ui-dropdownInputWidget oo-ui-dropdownInputWidget-php">
-            <select name="project" required="" class="oo-ui-inputWidget-input oo-ui-indicator-down" title="{{ message('form-project') | striptags }}">
-                {% set selected_project = query.project if query.project else cookies["CopyviosDefaultProject"].value if "CopyviosDefaultProject" in cookies else cache.bot.wiki.get_site().project %}
-                {% for project in cache.projects %}
-                    {% if project.code == selected_project %}
-                        <option value="{{ project.code }}" selected="selected">{{ project.name }}</option>
-                    {% else %}
-                        <option value="{{ project.code }}">{{ project.name }}</option>
-                    {% endif %}
-                {% endfor %}
-            </select>
-        </div>
+        <label for="site-language" class="site oo-ui-widget oo-ui-widget-enabled oo-ui-labelElement-label oo-ui-labelElement oo-ui-labelWidget">{{ message('form-site') }}</label>
+        {% set selected_lang = query.orig_lang or (cookies["CopyviosDefaultLang"].value if "CopyviosDefaultLang" in cookies else cache.bot.wiki.get_site().lang) %}
+        {% set selected_project = query.project or (cookies["CopyviosDefaultProject"].value if "CopyviosDefaultProject" in cookies else cache.bot.wiki.get_site().project) %}
+        {% include "support/site_selectors.html.jinja" %}
     </div>
     <div class="oo-ui-layout oo-ui-horizontalLayout">
         <label for="cv-title" class="page oo-ui-widget oo-ui-widget-enabled oo-ui-labelElement-label oo-ui-labelElement oo-ui-labelWidget">{{ message('form-page') }}</label>
         <div class="page-title oo-ui-widget oo-ui-widget-enabled oo-ui-inputWidget oo-ui-textInputWidget oo-ui-textInputWidget-type-text oo-ui-textInputWidget-php">
-            <input id="cv-title" type="text" class="oo-ui-inputWidget-input" name="title" placeholder="{{ message('form-title-placeholder') | striptags }}" title="{{ message('form-title-tooltip') | striptags }}"
+            <input id="cv-title" dir="auto" type="text" class="oo-ui-inputWidget-input" name="title" placeholder="{{ message('form-title-placeholder') | striptags }}" title="{{ message('form-title-tooltip') | striptags }}"
                 {% if query.title %}
                     value="{{ g.page.title if g.page else query.title }}"
                 {% endif %}
@@ -37,7 +16,7 @@
         </div>
         <label class="oo-ui-widget oo-ui-widget-enabled oo-ui-labelElement-label oo-ui-labelElement oo-ui-labelWidget">{{ message('form-or') }}</label>
         <div class="page-oldid oo-ui-widget oo-ui-widget-enabled oo-ui-inputWidget oo-ui-textInputWidget oo-ui-textInputWidget-type-text oo-ui-textInputWidget-php">
-            <input id="cv-oldid" type="text" class="oo-ui-inputWidget-input" name="oldid" placeholder="{{ message('form-revision-id-placeholder') | striptags }}" title="{{ message('form-revision-id-tooltip') | striptags }}"
+            <input id="cv-oldid" aria-label="{{ message('form-revision-id-placeholder') | striptags }}" inputmode="numeric" type="text" class="oo-ui-inputWidget-input" name="oldid" placeholder="{{ message('form-revision-id-placeholder') | striptags }}" title="{{ message('form-revision-id-tooltip') | striptags }}"
                 {% if query.oldid %}
                     value="{{ query.oldid }}"
                 {% endif %}
@@ -89,7 +68,7 @@
             <label for="action-compare" class="action oo-ui-widget oo-ui-widget-enabled oo-ui-labelElement-label oo-ui-labelElement oo-ui-labelWidget">{{ message('form-copyvio-compare') }}</label>
         </span>
         <div class="compare-url cv-compare-oo-ui oo-ui-widget oo-ui-widget-enabled oo-ui-inputWidget oo-ui-textInputWidget oo-ui-textInputWidget-type-text oo-ui-textInputWidget-php">
-            <input type="text" class="cv-compare oo-ui-inputWidget-input" name="url" placeholder="{{ message('form-url-placeholder') | striptags }}" title="{{ message('form-url-tooltip') | striptags }}"
+            <input type="text" class="cv-compare oo-ui-inputWidget-input" name="url" aria-label="{{ message('form-url-placeholder') | striptags }}" dir="ltr" placeholder="{{ message('form-url-placeholder') | striptags }}" title="{{ message('form-url-tooltip') | striptags }}"
                 {% if query.url %}
                     value="{{ query.url }}"
                 {% endif %}

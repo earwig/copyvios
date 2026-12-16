@@ -11,13 +11,16 @@
     <script src="{{ request.script_root }}{{ url_for('static', file='script.min.js') }}"></script>
 </head>
 {% set cookies = get_cookies() %}
+{% set interface_preference = cookies[language_cookie].value if language_cookie in cookies else '' %}
+{% macro language_options() %}
+    <option value="">{{ message('settings-browser-language') | striptags }}</option>
+    {% for code in interface_languages %}
+        <option value="{{ code }}" lang="{{ code | lang_mw_to_bcp47 }}" dir="auto"{% if code == interface_preference %} selected{% endif %}>{{ lang_autonym(code) or code }}</option>
+    {% endfor %}
+{% endmacro %}
 {% set selected = cookies["CopyviosBackground"].value if "CopyviosBackground" in cookies else "list" %}
 {% set bg_url, desc_url = get_background(selected) %}
-{% if bg_url %}
-    <body onload="update_screen_size()" style="background-image: url('{{ bg_url }}');">
-{% else %}
-    <body>
-{% endif %}
+<body data-path="{{ request.script_root or '/' }}"{% if bg_url %} onload="update_screen_size()" style="background-image: url('{{ bg_url }}');"{% endif %}>
     <div id="container"{% if splash %} class="splash"{% endif %}>
         <div id="content">
             <header>
@@ -28,7 +31,13 @@
                 {% else %}
                     <a class="login-link" href="/login" title="{{ message('log-in') | striptags }}">{{ message('log-in') }}</a>
                 {% endif %}
-                <a id="settings-link" href="/settings">{{ message('settings') }}</a>
+                <span id="language-selector">
+                    <a href="{{ url_for('settings', _anchor='interface-language') }}">{{ message('form-language') }}</a>
+                    <select hidden aria-label="{{ message('settings-interface-language') | striptags }}">
+                        {{ language_options() }}
+                    </select>
+                </span>
+                <a id="settings-link" href="{{ url_for('settings') }}">{{ message('settings') }}</a>
             </header>
             <main>
                 {% set notice = get_notice() %}

@@ -5,7 +5,7 @@ function update_screen_size() {
         "height": window.screen.availHeight
     }
     if (!cache || cache["width"] != data["width"] || cache["height"] != data["height"]) {
-        set_cookie("CopyviosScreenCache", JSON.stringify(data), 1095);
+        set_cookie("CopyviosScreenCache", JSON.stringify(data), 365 * 3);
     }
 }
 
@@ -47,14 +47,13 @@ function get_cookie(name) {
 
 function set_cookie_with_date(name, value, date) {
     value = window.btoa("--cpv2" + value);
-    var path = window.location.pathname.split("/", 2)[1];
     if (date) {
         var expires = "; expires=" + date.toUTCString();
     }
     else {
         var expires = "";
     }
-    document.cookie = name + "=" + value + expires + "; path=/" + path;
+    document.cookie = name + "=" + value + expires + "; path=" + document.body.dataset.path;
 }
 
 function set_cookie(name, value, days) {
@@ -64,7 +63,7 @@ function set_cookie(name, value, days) {
         set_cookie_with_date(name, value, date);
     }
     else {
-        set_cookie_with_date(name, value);
+        set_cookie_with_date(name, value, null);
     }
 }
 
@@ -99,6 +98,21 @@ function install_notice() {
 }
 
 $(document).ready(function() {
+    $("#language-selector a").removeAttr("href");
+    var $language = $("#language-selector select").prop("hidden", false);
+    if (new URL(window.location.href).searchParams.has("uselang")) {
+        // Allow reselecting the saved preference to clear a temporary override.
+        $language.prop("selectedIndex", -1);
+    }
+    $language.change(function() {
+        var days = this.value ? 365 * 3 : -1;
+        set_cookie("CopyviosInterfaceLanguage", this.value, days);
+        var url = new URL(window.location.href);
+        url.searchParams.delete("uselang");
+        url.hash = "";
+        window.location.replace(url.href);
+    });
+
     $("#action-search").change(function() {
         $(".cv-search").prop("disabled", false);
         $(".cv-compare").prop("disabled", true);

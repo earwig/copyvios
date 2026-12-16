@@ -76,6 +76,7 @@ class APIQuery(CheckQuery):
 
 
 class SettingsQuery(BaseQuery):
+    interface_language: str | None = None
     lang: str | None = None
     project: str | None = None
     background: Literal["list", "potd", "plain"] | None = None

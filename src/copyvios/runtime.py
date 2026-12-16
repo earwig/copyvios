@@ -6,7 +6,7 @@ from logging.handlers import TimedRotatingFileHandler
 import toolforge_i18n
 from earwigbot.bot import Bot
 
-from . import CopyviosFlask
+from . import CopyviosFlask, settings
 
 app = CopyviosFlask(
     "copyvios",
@@ -26,4 +26,4 @@ app.logger.addHandler(hand)
 bot = Bot(".earwigbot", 100)
 
 toolforge_i18n.set_user_agent(bot.config.wiki["userAgent"])  # pyright: ignore[reportPrivateImportUsage]
-i18n = toolforge_i18n.ToolforgeI18n(app)  # pyright: ignore[reportPrivateImportUsage]
+i18n = toolforge_i18n.ToolforgeI18n(app, settings.interface_language_code)  # pyright: ignore[reportPrivateImportUsage]

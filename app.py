@@ -10,6 +10,7 @@ from typing import Any
 
 import earwigbot.wiki.copyvios
 import flask
+import toolforge_i18n
 from werkzeug import Response
 from werkzeug.exceptions import HTTPException
 
@@ -28,7 +29,7 @@ from copyvios import settings as copyvios_settings
 from copyvios.cache import cache
 from copyvios.checker import T_POSSIBLE, T_SUSPECT, CopyvioCheckError, ErrorCode
 from copyvios.query import CheckQuery
-from copyvios.runtime import app
+from copyvios.runtime import app, i18n
 
 AnyResponse = Response | str | bytes
 
@@ -64,6 +65,9 @@ def setup_context() -> dict[str, Any]:
         "get_notice": misc.get_notice,
         "get_permalink": misc.get_permalink,
         "highlight_delta": highlighter.highlight_delta,
+        "interface_languages": sorted(i18n.translations),
+        "lang_autonym": toolforge_i18n.lang_autonym,  # pyright: ignore[reportPrivateImportUsage]
+        "language_cookie": copyvios_settings.INTERFACE_LANGUAGE,
     }
 
 

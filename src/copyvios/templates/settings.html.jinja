@@ -11,6 +11,13 @@
     <h2>{{ message('settings-heading') }}</h2>
     <p>{{ message('settings-description') }}</p>
     <form action="{{ request.script_root }}/settings" method="post">
+        <h3><label for="interface-language">{{ message('settings-interface-language') }}</label></h3>
+        <div class="oo-ui-widget oo-ui-widget-enabled oo-ui-inputWidget oo-ui-dropdownInputWidget oo-ui-dropdownInputWidget-php">
+            <select id="interface-language" name="interface_language" class="oo-ui-inputWidget-input oo-ui-indicator-down">
+                {{ language_options() }}
+            </select>
+        </div>
+
         <h3>{{ message('settings-default-site') }}</h2>
         <div class="oo-ui-layout oo-ui-labelElement oo-ui-fieldLayout oo-ui-fieldLayout-align-top">
             <div class="oo-ui-fieldLayout-body">

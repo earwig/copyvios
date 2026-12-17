@@ -2,6 +2,7 @@
 	"@metadata": {
 		"authors": [
 			"Meno25",
+			"Micharalo",
 			"Mohammed Qays"
 		]
 	},
@@ -27,6 +28,7 @@
 	"after-login-redirect": "بعد تسجيل الدخول، ستتم إعادة توجيهك إلى: $1",
 	"login-button": "تسجيل الدخول",
 	"logout-heading": "تسجيل الخروج",
+	"logout-confirm": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
 	"logout-message": "سيؤدي تسجيل الخروج إلى منعك من إجراء عمليات البحث في محركات البحث.",
 	"logout-button": "تسجيل الخروج",
 	"error-heading": "خطأ!",
@@ -40,6 +42,8 @@
 	"settings-background-plain": "استخدم خلفية بسيطة.",
 	"settings-save": "حفظ",
 	"settings-updated": "تم التحديث $1 .",
+	"settings-updated-background": "خلفية",
+	"settings-updated-site": "موقع",
 	"form-site": "الموقع",
 	"form-language": "اللغة",
 	"form-project": "المشروع",

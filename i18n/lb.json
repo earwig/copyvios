@@ -28,6 +28,7 @@
 	"form-revision-id-placeholder": "Versiouns-ID",
 	"form-revision-id-tooltip": "Versiouns-ID",
 	"form-url-placeholder": "URL",
+	"form-bypass-cache": "Cache ëmgoen",
 	"error-bad-action": "Onbekannt Aktioun: <b><code>$1</code></b>.",
 	"error-unknown": "Et ass en onbekannte Feller geschitt.",
 	"table-url": "URL",

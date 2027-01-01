@@ -76,7 +76,7 @@
     "error-bad-site": "The given site (project=<b><code>$1</code></b>, language=<b><code>$2</code></b>) doesn't seem to exist. It may also be closed or private. [$3 Confirm its URL.]",
     "error-revision-not-found": "The revision ID couldn't be found: [$1 $2].",
     "error-page-not-found": "The page couldn't be found: [$1 $2].",
-    "intro-paragraph-1": "This tool attempts to detect [$1 copyright violations] in articles. In <i>search mode</i>, it will check for similar content elsewhere on the web using Google or external links present in the text of the page, depending on which options are selected. In <i>compare mode</i>, the tool will compare the article to a specific webpage without making additional searches, like the [$2 Duplication Detector].",
+    "intro-paragraph-1": "This tool attempts to detect [$1 copyright violations] in articles. In <i>search mode</i>, it will check for similar content elsewhere on the web using a search engine or external links present in the text of the page, depending on which options are selected. In <i>compare mode</i>, the tool will compare the article to a specific webpage without making additional searches, like the [$2 Duplication Detector].",
     "intro-paragraph-1-copyvio-url": "https://en.wikipedia.org/wiki/WP:COPYVIO",
     "intro-paragraph-2": "Running a full check can take up to a minute if other websites are slow or if the tool is under heavy use. Please be patient. If you get a timeout, wait a moment and refresh the page.",
     "intro-paragraph-3": "Be aware that other websites can copy from Wikipedia, so check the results carefully, especially for older or well-developed articles. Specific websites can be skipped by adding them to the [$1 excluded URL list].",

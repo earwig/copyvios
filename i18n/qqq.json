@@ -59,7 +59,7 @@
 	"form-url-tooltip": "Tooltip for the URL input in compare mode",
 	"form-copyvio-search": "Label for the 'search' radio button, selecting copyvio search mode",
 	"form-copyvio-compare": "Label for the 'compare' radio button, selecting copyvio compare mode",
-	"form-use-search-engine": "Label for the checkbox to enable/disable Google search engine",
+	"form-use-search-engine": "Label for the checkbox to enable/disable the search engine",
 	"form-use-links": "Label for the checkbox to enable/disable checking external links in the page",
 	"form-use-turnitin": "Label for the checkbox to enable/disable Turnitin integration (currently disabled)",
 	"form-bypass-cache": "Label for the checkbox to bypass cached results",
